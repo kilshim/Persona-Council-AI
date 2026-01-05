@@ -1,0 +1,5 @@
+{
+  "name": "Persona Council AI",
+  "description": "5명의 AI 페르소나(분석가, 마케터, 디자이너, 개발자, 투자자)가 사용자의 질문에 대해 토론하고 통찰력을 제공하는 멀티 에이전트 오케스트레이션 플랫폼입니다.",
+  "requestFramePermissions": []
+}
