@@ -19,6 +19,7 @@ const App: React.FC = () => {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isReportLoading, setIsReportLoading] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -160,13 +161,33 @@ const App: React.FC = () => {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 overflow-hidden font-sans">
       
-      {/* Sidebar - Persona Selection */}
-      <aside className="w-80 hidden md:flex flex-col border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 z-10">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-800">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            페르소나 카운슬
-          </h1>
-          <p className="text-sm text-gray-500 mt-2">당신의 AI 전문가 팀을 구성하세요.</p>
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden backdrop-blur-sm transition-opacity"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar - Persona Selection (Responsive) */}
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-transform duration-300 ease-in-out
+        md:translate-x-0 md:static md:flex
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}>
+        <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-start">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              페르소나 카운슬
+            </h1>
+            <p className="text-sm text-gray-500 mt-2">당신의 AI 전문가 팀을 구성하세요.</p>
+          </div>
+          <button 
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="md:hidden text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
         </div>
         
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -192,7 +213,10 @@ const App: React.FC = () => {
           </div>
           
           <button 
-             onClick={() => setIsSettingsOpen(true)}
+             onClick={() => {
+                 setIsSettingsOpen(true);
+                 setIsMobileMenuOpen(false);
+             }}
              className="w-full py-2 px-4 rounded-lg border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm transition flex items-center justify-center gap-2"
           >
              ⚙️ 설정
@@ -208,35 +232,37 @@ const App: React.FC = () => {
       </aside>
 
       {/* Main Chat Area */}
-      <main className="flex-1 flex flex-col relative">
+      <main className="flex-1 flex flex-col relative w-full">
         
         {/* Header */}
-        <header className="h-16 flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md sticky top-0 z-10">
+        <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md sticky top-0 z-10">
             <div className="flex items-center gap-2">
-                <span className="md:hidden font-bold text-lg mr-2">Council AI</span>
-                <span className="text-xs px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
-                    {selectedPersonas.length}명 참여 중
+                <button 
+                  onClick={() => setIsMobileMenuOpen(true)}
+                  className="md:hidden p-2 -ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                  aria-label="메뉴 열기"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <span className="md:hidden font-bold text-lg mr-2 truncate">Council AI</span>
+                <span className="text-xs px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 whitespace-nowrap">
+                    {selectedPersonas.length}명
                 </span>
                 {debateMode && (
-                    <span className="text-xs px-2 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300">
-                        토론 중
+                    <span className="text-xs px-2 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                        토론
                     </span>
                 )}
             </div>
             <div className="flex items-center gap-2">
               <button 
-                  onClick={() => setIsSettingsOpen(true)}
-                  className="md:hidden p-2 text-gray-500 hover:text-gray-900 dark:hover:text-white"
-              >
-                  ⚙️
-              </button>
-              <button 
                   onClick={handleGenerateReport}
                   disabled={messages.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  className="flex items-center gap-2 px-3 md:px-4 py-2 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                  인사이트 리포트
+                  <span className="hidden md:inline">인사이트 리포트</span>
+                  <span className="md:hidden">리포트</span>
               </button>
             </div>
         </header>
@@ -244,12 +270,12 @@ const App: React.FC = () => {
         {/* Messages Feed */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-4">
            {messages.length === 0 ? (
-               <div className="h-full flex flex-col items-center justify-center text-center opacity-40">
-                   <div className="w-24 h-24 bg-gray-200 dark:bg-gray-800 rounded-full mb-6 flex items-center justify-center">
-                       <span className="text-4xl">🤖</span>
+               <div className="h-full flex flex-col items-center justify-center text-center opacity-40 px-4">
+                   <div className="w-20 h-20 md:w-24 md:h-24 bg-gray-200 dark:bg-gray-800 rounded-full mb-6 flex items-center justify-center">
+                       <span className="text-3xl md:text-4xl">🤖</span>
                    </div>
-                   <h2 className="text-2xl font-bold mb-2">팀을 소집할 준비가 되었습니다</h2>
-                   <p className="max-w-md">왼쪽에서 위원회 멤버를 선택하고 질문하세요. 각자의 고유한 관점에서 분석해 드립니다.</p>
+                   <h2 className="text-xl md:text-2xl font-bold mb-2">팀을 소집할 준비가 되었습니다</h2>
+                   <p className="max-w-md text-sm md:text-base">왼쪽 메뉴에서 위원회 멤버를 선택하고 질문하세요. 각자의 고유한 관점에서 분석해 드립니다.</p>
                </div>
            ) : (
                messages.map(msg => (
@@ -275,9 +301,9 @@ const App: React.FC = () => {
                         handleSendMessage();
                     }
                 }}
-                placeholder={selectedPersonas.length === 0 ? "최소 한 명의 페르소나를 선택하세요..." : "위원회에 질문하기..."}
+                placeholder={selectedPersonas.length === 0 ? "최소 한 명을 선택하세요..." : "질문을 입력하세요..."}
                 disabled={selectedPersonas.length === 0 || isGenerating}
-                className="w-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-4 pr-12 py-4 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all disabled:opacity-50"
+                className="w-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-4 pr-12 py-4 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all disabled:opacity-50 text-base"
                 rows={1}
                 style={{ minHeight: '60px' }}
              />
@@ -293,9 +319,19 @@ const App: React.FC = () => {
                 )}
              </button>
           </div>
-          <p className="text-center text-xs text-gray-400 mt-2">
-             AI 답변은 부정확할 수 있습니다. 비판적으로 수용하세요.
-          </p>
+          <div className="text-center mt-3 space-y-1">
+             <p className="text-[10px] md:text-xs text-gray-400">
+                AI 답변은 부정확할 수 있습니다. 비판적으로 수용하세요.
+             </p>
+             <a 
+               href="https://xn--design-hl6wo12cquiba7767a.com/" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               className="inline-block text-[10px] text-gray-300 dark:text-gray-600 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors"
+             >
+               떨림과울림Design.com
+             </a>
+          </div>
         </div>
 
         <InsightModal 

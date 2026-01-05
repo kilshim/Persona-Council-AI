@@ -2,9 +2,22 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { Message, Persona, InsightReport } from '../types';
 
 const getClient = () => {
-  // Check localStorage first, then environment variable
+  // Check localStorage first
   const storedKey = typeof window !== 'undefined' ? localStorage.getItem('gemini_api_key') : null;
-  const apiKey = storedKey || process.env.API_KEY;
+  
+  // Check process.env safely to avoid "process is not defined" error in some browser environments
+  let envApiKey = '';
+  try {
+    // @ts-ignore
+    if (typeof process !== 'undefined' && process.env) {
+      // @ts-ignore
+      envApiKey = process.env.API_KEY;
+    }
+  } catch (e) {
+    // Ignore error if process is not defined
+  }
+
+  const apiKey = storedKey || envApiKey;
 
   if (!apiKey) {
     // If we're in a browser environment, we can throw a more helpful error or let the caller handle it.
